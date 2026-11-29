@@ -7,6 +7,9 @@
         <li v-if="isCoachLoggedIn && isRegisteredAsCoach">
           <router-link to="/requests">Requests</router-link>
         </li>
+        <li v-if="isCoachLoggedIn && isRegisteredAsCoach">
+          <router-link to="/add-profession">Add new Profession</router-link>
+        </li>
         <li v-else-if="!isCoachLoggedIn">
           <router-link to="/login">Login</router-link>
         </li>

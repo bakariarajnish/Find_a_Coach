@@ -1,24 +1,25 @@
 <template>
   <base-card>
     <h2>Find Your Coach</h2>
-    <span class="filter-option">
+    <span class="filter-option" v-for="profession in professions" :key="profession.id">
       <input type="checkbox" id="frontend" checked @change="updateFilter" />
-      <label for="frontend">Frontend</label>
+      <label :for="profession.name">{{profession.name}}</label>
     </span>
-    <span class="filter-option">
+    <!-- <span class="filter-option">
       <input type="checkbox" id="backend" checked @change="updateFilter" />
       <label for="backend">Backend</label>
     </span>
     <span class="filter-option">
       <input type="checkbox" id="career" checked @change="updateFilter" />
       <label for="career">Career</label>
-    </span>
+    </span> -->
   </base-card>
 </template>
 
 <script>
 export default {
   event: ['filter-change'],
+  props: ['professions'],
   data() {
     return {
       filter: {

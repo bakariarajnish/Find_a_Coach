@@ -6,6 +6,7 @@ import CoachesList from './pages/coach/CoachesList.vue';
 import Login from './pages/auth/Login.vue';
 import RequestList from './pages/request/RequestList.vue';
 import NotFound from './NotFound.vue';
+import AddProfession from './pages/profession/addProfession.vue';
 
 const RegisterPage = () => import('./pages/auth/Register.vue');
 const ContactCoach = () => import('./pages/coach/ContactCoach.vue');
@@ -21,6 +22,10 @@ const routes = createRouter({
     {
       path: '/coaches',
       component: CoachesList,
+    },
+    {
+      path: '/add-profession',
+      component: AddProfession
     },
     {
       path: '/coaches/:coachId',

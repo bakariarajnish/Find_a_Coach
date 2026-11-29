@@ -4,7 +4,7 @@
       <p>{{ error }}</p>
     </base-dialog>
     <section>
-      <coach-filter @filter-change="updatedFilter"></coach-filter>
+      <coach-filter @filter-change="updatedFilter" :professions="allProfessions"></coach-filter>
     </section>
     <section>
       <base-card>
@@ -76,6 +76,10 @@ export default {
       }
       return filteredCoaches;
     },
+    allProfessions() {
+      const professions = this.$store.getters['profession/getProfessions'];
+      return professions;
+    },
     hasCoaches() {
       return !this.isLoading && this.$store.getters['coach/hasCoaches'];
     },
@@ -90,13 +94,13 @@ export default {
   },
   created() {
     this.loadCoaches();
+    this.loadProfessions();
   },
   methods: {
     updatedFilter(filters) {
       this.filters = filters;
     },
     async loadCoaches(reloadRequired = false) {
-      console.log('reloadRequired', reloadRequired);
       if (!reloadRequired && !this.isLatestCoachesListRequired()) {
         return;
       }
@@ -108,6 +112,13 @@ export default {
       }
 
       this.isLoading = false;
+    },
+    async loadProfessions() {
+      try {
+        await this.$store.dispatch("profession/loadProfessions");
+      } catch(error) {
+        this.error = error.message || "unable to load profession data";
+      }
     },
     closeDialog() {
       this.error = null;
