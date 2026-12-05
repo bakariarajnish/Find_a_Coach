@@ -54,26 +54,29 @@ export default {
   data() {
     return {
       isLoading: false,
+      isFilterUpdated: false,
       error: null,
-      filters: {
-        frontend: true,
-        backend: true,
-        career: true,
-      },
+      filters: {},
     };
   },
   computed: {
     filterCoaches() {
       const coaches = this.$store.getters['coach/getAllCoaches'];
-      const filteredCoaches = [];
-      for (let coach of coaches) {
-        for (let filter in this.filters) {
-          if (this.filters[filter] == true && coach.areas.includes(filter)) {
-            filteredCoaches.push(coach);
-            break;
+      console.log("COACHES", coaches);
+      let filteredCoaches = [];
+      if(!this.isFilterUpdated) {
+        filteredCoaches = coaches;
+      } else {
+         for (let coach of coaches) {
+          for (let filter in this.filters) {
+            if (this.filters[filter] == true && coach.areas.some(area => area.toLowerCase().includes(filter.toLowerCase()))) {
+              filteredCoaches.push(coach);
+              break;
+            }
           }
         }
       }
+     
       return filteredCoaches;
     },
     allProfessions() {
@@ -98,6 +101,8 @@ export default {
   },
   methods: {
     updatedFilter(filters) {
+      console.log(filters);
+      this.isFilterUpdated = true;
       this.filters = filters;
     },
     async loadCoaches(reloadRequired = false) {
