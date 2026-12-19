@@ -31,6 +31,12 @@ export default {
     saveCoachData(state, newCoachData) {
       state.coaches.push(newCoachData);
     },
+    updateCoachData(state, updatedData) {
+      const dataIndex = state.coaches.findIndex(
+        (coach) => coach.id === updatedData.coachId
+      );
+      state.coaches[dataIndex] = updatedData.coachData;
+    },
     loadCoachData(state, payload) {
       state.coaches = payload;
     },
@@ -49,8 +55,6 @@ export default {
         areas: data.areas,
       };
       const token = context.rootGetters.getToken;
-      console.log('CONTEXT', context);
-      console.log('TOKEN', token);
       const response = await fetch(
         `https://find-a-coach-e6fed-default-rtdb.firebaseio.com/coaches/${coachId}.json?auth=${token}`,
         {
@@ -65,6 +69,34 @@ export default {
         console.log(responseData);
         //context.dispatch('loggedInCoach', { coachId: coachId }, { root: true });
         context.commit('saveCoachData', coachData);
+      }
+    },
+    async updateCoachSkills(context, data) {
+      const coachId = context.rootGetters.getLoggedInCoachId;
+      const token = context.rootGetters.getToken;
+      const coachData = context.getters.getAllCoaches.filter(
+        (coach) => coach.id === coachId
+      );
+      console.log('CDATA');
+      console.log(data, coachId, token);
+      const updatedAreas = [...coachData[0].areas, data];
+      const response = await fetch(
+        `https://find-a-coach-e6fed-default-rtdb.firebaseio.com/coaches/${coachId}.json?auth=${token}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ areas: updatedAreas }),
+        }
+      );
+
+      const responseData = await response.json();
+      if (!response.ok) {
+        //handle error
+      } else {
+        console.log(responseData);
+        //context.dispatch('loggedInCoach', { coachId: coachId }, { root: true });
+        coachData[0].areas = updatedAreas;
+        console.log(coachData);
+        context.commit('updateCoachData', { coachId, coachData: coachData[0] });
       }
     },
     async loadCoachesData(context) {

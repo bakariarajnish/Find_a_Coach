@@ -2,7 +2,7 @@
   <base-card>
     <h2>Find Your Coach</h2>
     <span class="filter-option" v-for="profession in professions" :key="profession.id">
-      <input type="checkbox" id="frontend" checked @change="updateFilter" />
+      <input type="checkbox" :id="profession.name" checked @change="updateFilter" />
       <label :for="profession.name">{{profession.name}}</label>
     </span>
     <!-- <span class="filter-option">
@@ -22,26 +22,30 @@ export default {
   props: ['professions'],
   data() {
     return {
-      filter: {
-        frontend: true,
-        backend: true,
-        career: true,
-      },
+      filter: {},
     };
   },
   methods: {
     updateFilter(event) {
       const filterIdentifier = event.target.id;
       const isSelected = event.target.checked;
-
-      const updatedFilter = {
+       const updatedFilter = {
         ...this.filter,
         [filterIdentifier]: isSelected,
       };
       this.filter = updatedFilter;
       this.$emit('filter-change', updatedFilter);
     },
+    setFilter() {
+       for(let profession of this.professions) {
+        console.log(profession.name);
+        this.filter[profession.name] = true;
+       }
+    }
   },
+  created() {
+    this.setFilter();
+  }
 };
 </script>
 

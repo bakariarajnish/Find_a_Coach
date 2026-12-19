@@ -42,34 +42,29 @@
     </div>
     <div class="form-control" :class="{ invalid: !areas.isValid }">
       <h3>Area of Expertise</h3>
-      <div>
+      <div v-for="profession of professions" :key="profession.id">
         <input
           type="checkbox"
-          id="frontend"
-          value="frontend"
+          :id="profession.name"
+          :value="profession.name"
           v-model="areas.value"
         />
-        <label for="frontend">Frontend Development</label>
+        <label :for="profession.name">{{ profession.name }} Development</label>
       </div>
       <div>
         <input
           type="checkbox"
-          id="backend"
-          value="backend"
-          v-model="areas.value"
+          id="other"
+          value="other"
+          @change="showOtherOption"
         />
-        <label for="backend">Backend Development</label>
-      </div>
-      <div>
-        <input
-          type="checkbox"
-          id="career"
-          value="career"
-          v-model="areas.value"
-        />
-        <label for="career">Career Advisory</label>
+        <label for="other">Other</label>
       </div>
       <p v-if="!areas.isValid">Please select atleast one area of expertise</p>
+    </div>
+    <div class="form-control" v-if="isOtherAreas">
+      <label>Enter Other Area of expertise</label>
+      <input type="text" v-model="otherOption" />
     </div>
     <p v-if="!isFormValid">Please fix the above errors and submit again</p>
     <div>
@@ -83,6 +78,8 @@ export default {
   emits: ['coach-data'],
   data() {
     return {
+      professions: [],
+      otherOption: '',
       firstName: {
         value: '',
         isValid: true,
@@ -104,11 +101,18 @@ export default {
         isValid: true,
       },
       isFormValid: true,
+      isOtherAreas: false,
     };
+  },
+  created() {
+    this.professions = this.$store.getters['profession/getProfessions'];
   },
   methods: {
     clearInput(input) {
       this[input].isValid = true;
+    },
+    showOtherOption() {
+      this.isOtherAreas = !this.isOtherAreas;
     },
     validateForm() {
       this.isFormValid = true;
@@ -147,6 +151,10 @@ export default {
       this.validateForm();
       if (!this.isFormValid) {
         return;
+      }
+      if (this.isOtherAreas) {
+        this.areas.value.push(this.otherOption);
+        this.$store.dispatch('profession/saveProfessionData', this.otherOption);
       }
       const formData = {
         first: this.firstName.value,
